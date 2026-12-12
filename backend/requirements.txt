@@ -1,0 +1,34 @@
+# AI ERP Assistant — Backend Dependencies
+# ========================================
+
+# ── Core ─────────────────────────────────────────────────────────────────────
+fastapi>=0.109.0
+pydantic>=2.6.0
+python-multipart
+uvicorn
+
+# ── AWS Stack Dependencies (APP_MODE=aws) ────────────────────────────────────
+boto3
+mangum
+
+# ── Local Stack Dependencies (APP_MODE=local) ────────────────────────────────
+# Install Ollama separately from https://ollama.com
+requests
+faster-whisper
+piper-tts
+python-dotenv
+
+# ── Database (Aurora MySQL / Local MySQL) ────────────────────────────────────
+PyMySQL
+cryptography
+
+# ── Vector DB (RAG) ───────────────────────────────────────────────────────────
+qdrant-client>=1.10.0
+
+# ── Document Processing ───────────────────────────────────────────────────────
+PyPDF2
+python-docx
+openpyxl
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+requests

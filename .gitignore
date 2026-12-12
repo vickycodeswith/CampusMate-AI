@@ -1,0 +1,27 @@
+# Next.js
+AI-ERP-ASSISTANT/.next/
+AI-ERP-ASSISTANT/out/
+AI-ERP-ASSISTANT/build/
+AI-ERP-ASSISTANT/node_modules/
+AI-ERP-ASSISTANT/.env*.local
+
+# Python
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.py[cod]
+backend/**/*.py[cod]
+backend/*.class
+backend/env/
+backend/venv/
+backend/package/
+backend/lambda_package.zip
+backend/.env*
+
+# Misc
+.DS_Store
+*.log
+
+# Local Dev and Artifacts
+backend/local_storage/
+backend/piper_voices/
+implementation_plan*
