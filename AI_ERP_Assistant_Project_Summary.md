@@ -1,10 +1,4 @@
-# AI ERP Assistant — Complete Project Summary
-
-**Project Name:** AI ERP Assistant  
-**Author:** Hrithik M  
-**Date Generated:** June 5, 2026  
-**Version:** 3.0.0  
-
+Complete Project Summary
 ---
 
 ## 1. Project Overview
