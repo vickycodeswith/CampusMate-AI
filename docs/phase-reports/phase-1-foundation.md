@@ -1,12 +1,3 @@
-# Phase 1 — Foundation & Tech Stack Decisions
-
-**Project:** AI ERP Assistant — BMSCE  
-**Phase:** 1 of 8  
-**Date:** August 25, 2026  
-**Author:** Hrithik M  
-**Status:** ? Complete
-
----
 
 ## 1. Introduction
 
@@ -36,7 +27,7 @@ This report documents the technology decisions made in Phase 1 of the AI ERP Ass
 | Embedding dimension | 768 | 1024 |
 | MTEB benchmark (retrieval avg) | ~45 | ~54.39 |
 
-**Justification:** The document retrieval (RAG) pipeline retrieves policy documents, circulars, and syllabi from Qdrant using cosine similarity over embedding vectors. `mxbai-embed-large` consistently outperforms `nomic-embed-text` on the MTEB retrieval benchmarks by a significant margin (~9 points average), which translates to more relevant document chunks being returned for faculty queries like "What is the attendance policy?" or "Summarize the syllabus for Data Structures." The dimension change from 768 to 1024 requires re-indexing any existing Qdrant collection, but yields materially better retrieval precision — a worthwhile trade-off before the first public demo.
+**Justification:** The document retrieval (RAG) pipeline retrieves policy documents, circulars, and syllabi from Qdrant using cosine similarity over embedding vectors. `mxbai-embed-large` consistently outperforms `nomic-embed-text` on the MTEB retrieval benchmarks by a significant margin (~9 points average), which translates to more relevant document chunks being returned for faculty queries like "What is the attendance policy?" or "Summarize the syllabus for Data Structures." The dimension change from 768 to 1024 requires re-indexing any existing Qdrant collection, but yields materially better retrieval precision â€” a worthwhile trade-off before the first public demo.
 
 ---
 
@@ -48,7 +39,7 @@ This report documents the technology decisions made in Phase 1 of the AI ERP Ass
 | Model size | `tiny.en` (~39 MB, ~10x realtime) | `small.en` (~244 MB, ~4x realtime) |
 | Word Error Rate (clean speech) | ~15% | ~5-8% |
 
-**Justification:** The `tiny.en` model, while extremely fast, produced a noticeable number of transcription errors during testing with academic terminology ("USN", "CGPA", "HOD", course codes like "18CS501"). These errors cascaded directly into incorrect LLM intent classification, causing the agent to pick the wrong tool or parameters. The `small.en` model is still fast enough for near-real-time transcription on a CPU (4× real-time on int8), cuts word error rate by roughly half on clear speech, and fits comfortably in memory alongside the Ollama LLM. The speed trade-off is not perceptible in a conversational interface where the user pauses naturally between queries.
+**Justification:** The `tiny.en` model, while extremely fast, produced a noticeable number of transcription errors during testing with academic terminology ("USN", "CGPA", "HOD", course codes like "18CS501"). These errors cascaded directly into incorrect LLM intent classification, causing the agent to pick the wrong tool or parameters. The `small.en` model is still fast enough for near-real-time transcription on a CPU (4Ã— real-time on int8), cuts word error rate by roughly half on clear speech, and fits comfortably in memory alongside the Ollama LLM. The speed trade-off is not perceptible in a conversational interface where the user pauses naturally between queries.
 
 ---
 
@@ -57,11 +48,11 @@ This report documents the technology decisions made in Phase 1 of the AI ERP Ass
 | Aspect | Previous | New |
 |---|---|---|
 | Library | `edge-tts` | `piper-tts` |
-| Offline operation | ? No — requires live connection to Microsoft Azure TTS | ? Yes — fully on-device after first model download |
+| Offline operation | ? No â€” requires live connection to Microsoft Azure TTS | ? Yes â€” fully on-device after first model download |
 | Voice quality | Neural (Azure AriaNeural) | Neural ONNX (en_US-amy-medium) |
 | Network dependency at demo | Azure TTS API | None after initial ~60 MB download |
 
-**Justification:** This is the most significant architectural improvement in Phase 1. `edge-tts` works by relaying text to Microsoft''s Azure Cognitive Services TTS endpoint over HTTPS. This means any demo environment without reliable internet (college auditorium WiFi, laptop hotspot) would cause TTS to silently fail or timeout. `piper-tts` uses an ONNX-format neural voice model running entirely via ONNX Runtime on the local CPU. After downloading the voice model file (~60 MB) on the first run, all subsequent synthesis is performed in-process with zero network calls — making the local mode stack genuinely and provably offline. The voice quality of the `en_US-amy-medium` Piper model is comparable to neural cloud voices for the short, informational sentences this assistant produces.
+**Justification:** This is the most significant architectural improvement in Phase 1. `edge-tts` works by relaying text to Microsoft''s Azure Cognitive Services TTS endpoint over HTTPS. This means any demo environment without reliable internet (college auditorium WiFi, laptop hotspot) would cause TTS to silently fail or timeout. `piper-tts` uses an ONNX-format neural voice model running entirely via ONNX Runtime on the local CPU. After downloading the voice model file (~60 MB) on the first run, all subsequent synthesis is performed in-process with zero network calls â€” making the local mode stack genuinely and provably offline. The voice quality of the `en_US-amy-medium` Piper model is comparable to neural cloud voices for the short, informational sentences this assistant produces.
 
 ---
 
@@ -75,24 +66,24 @@ A naive implementation of a natural-language ERP interface would ask the LLM: *"
 
 The AI ERP Assistant uses a structured **tool dispatch** pattern. This is implemented across three files:
 
-**`ai/agent.py` — The Orchestrator**
+**`ai/agent.py` â€” The Orchestrator**
 
 The agent''s `process_query()` function runs three LLM calls, none of which generate SQL:
 
 1. **Intent classification** (`classify_query`): The LLM is given a closed-form prompt and asked to output exactly one of three words: `erp`, `document`, or `general`. This routes the query to the right handler with zero ambiguity.
 
-2. **Tool + parameter extraction** (`execute_tool_query`): For `erp` queries, the LLM is shown the list of available tools with their names, descriptions, and parameter schemas. It is instructed to output a single JSON object of the form `{"tool_name": "...", "params": {...}}`. The agent then looks up the named tool in the `REGISTERED_TOOLS` list and calls `tool.execute(params)` — a Python method, not a database query.
+2. **Tool + parameter extraction** (`execute_tool_query`): For `erp` queries, the LLM is shown the list of available tools with their names, descriptions, and parameter schemas. It is instructed to output a single JSON object of the form `{"tool_name": "...", "params": {...}}`. The agent then looks up the named tool in the `REGISTERED_TOOLS` list and calls `tool.execute(params)` â€” a Python method, not a database query.
 
 3. **Response formatting**: The tool''s structured result (a Python dict of records) is passed back to the LLM for natural-language formatting, including Markdown tables.
 
-**`ai/tools/base.py` — The Tool Contract**
+**`ai/tools/base.py` â€” The Tool Contract**
 
 Each tool extends `BaseTool` and exposes three attributes:
 - `name`: the string the LLM must emit to select this tool
 - `description`: a plain-English summary shown to the LLM in the dispatch prompt
 - `parameters`: a dict defining accepted parameter names and their meanings
 
-**`ai/tools/*.py` — Domain-Specific Tools**
+**`ai/tools/*.py` â€” Domain-Specific Tools**
 
 Each tool''s `execute(params)` method contains hard-coded, parameterized SQL queries. For example, `AttendanceTool` has an `action="student_summary"` path that runs:
 
@@ -103,18 +94,18 @@ FROM vw_attendance_summary
 WHERE usn = %s  -- parameter bound by PyMySQL driver, not string-formatted
 ```
 
-The entity values (USN, name, course code) come from the LLM''s JSON extraction — but they are bound as parameterized query placeholders, not interpolated into the SQL string. This makes injection attacks structurally impossible at the database layer, while still allowing the LLM to extract the *values* from natural language.
+The entity values (USN, name, course code) come from the LLM''s JSON extraction â€” but they are bound as parameterized query placeholders, not interpolated into the SQL string. This makes injection attacks structurally impossible at the database layer, while still allowing the LLM to extract the *values* from natural language.
 
 ### 3.3 Why This Approach Was Chosen
 
 | Concern | LLM-Generated SQL | Tool Dispatch |
 |---|---|---|
-| SQL injection risk | High — LLM output is unpredictable | None — parameters bound by PyMySQL |
+| SQL injection risk | High â€” LLM output is unpredictable | None â€” parameters bound by PyMySQL |
 | Schema knowledge required by LLM | Full table/column names | Only tool names and parameter keys |
-| Testability | Low — non-deterministic | High — each tool''s SQL is fixed and unit-testable |
-| Error handling | Hard — malformed SQL crashes | Easy — tool returns `{"error": "..."}` dicts |
-| LLM prompt complexity | High | Low — closed-form classification + JSON extraction |
-| Auditability | Hard | Easy — all queries are in `ai/tools/*.py` |
+| Testability | Low â€” non-deterministic | High â€” each tool''s SQL is fixed and unit-testable |
+| Error handling | Hard â€” malformed SQL crashes | Easy â€” tool returns `{"error": "..."}` dicts |
+| LLM prompt complexity | High | Low â€” closed-form classification + JSON extraction |
+| Auditability | Hard | Easy â€” all queries are in `ai/tools/*.py` |
 
 The tool dispatch pattern also enables a clean extension path: adding a new ERP domain (e.g., fee records, library loans) means adding one new `Tool` class with its own SQL, not modifying any prompt or the agent logic.
 
@@ -132,8 +123,8 @@ The tool dispatch pattern also enables a clean extension path: adding a new ERP 
 | `backend/main.py` | Startup log updated to reference Piper TTS |
 | `.gitignore` | Added `backend/piper_voices/` |
 | `docs/` | Created `/phase-reports/`, `/diagrams/`, `/presentation/` |
-| `README.md` (root) | Created — full dual-mode setup guide |
-| `backend/README.md` | Created — backend-specific dev guide |
+| `README.md` (root) | Created â€” full dual-mode setup guide |
+| `backend/README.md` | Created â€” backend-specific dev guide |
 
 ---
 
