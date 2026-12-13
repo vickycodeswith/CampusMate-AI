@@ -257,16 +257,6 @@ Academic data endpoints include attendance, grades, timetable, students, courses
 - Review document upload validation, access controls, and data retention before handling real student records.
 - Use synthetic or properly authorized data during development and demonstrations.
 
-## Acknowledgements
-
-This repository is based on the **AI ERP Assistant** project and its collaborative work. Credit to the original contributors:
-
-- [Hrithik (@Hrithik875)](https://github.com/Hrithik875)
-- [Varsha Tolani (@Varshatolani14)](https://github.com/Varshatolani14)
-- [Aadwi (@adwi-30)](https://github.com/adwi-30)
-- [Ayush Narayan (@marvelayush)](https://github.com/marvelayush)
-
-Please preserve this attribution and follow the original author's permission and any applicable licensing terms when redistributing or modifying the project.
 
 ## License
 
