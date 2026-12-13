@@ -1,9 +1,4 @@
-# Phase 5 — Conversation Context, ERP Reasoning Layer & Tool Transparency Report
-
-**Project:** AI-ERP Assistant  
-**Phase:** 5 — Conversation Context, Reasoning Calculations, Explainable Answers & Tool Transparency  
-**Date:** 2026-08-25  
-**Status:** ✅ Complete  
+Conversation Context, ERP Reasoning Layer & Tool Transparency Report
 
 ---
 
