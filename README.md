@@ -3,9 +3,6 @@
 > An AI-powered conversational interface for academic ERP systems. Ask questions about attendance, grades, timetables, courses, analytics, and institutional documents using natural language.
 
 CampusMate AI is based on the **AI ERP Assistant** project. It brings together a conversational AI agent, a web interface, retrieval-augmented generation (RAG), voice features, and a provider architecture that supports local and AWS-based deployments.
-
-> **Attribution:** This repository is based on work by the original AI ERP Assistant contributors. Please see [Acknowledgements](#acknowledgements) and retain this credit when using or adapting the project.
-
 ---
 
 ## Table of contents
