@@ -1,9 +1,4 @@
-# Phase 4 — RAG Pipeline Improvements Report: Confidence Threshold, Fallbacks & Structured Citations
-
-**Project:** AI-ERP Assistant  
-**Phase:** 4 — RAG Pipeline Reliability & Source Citations  
-**Date:** 2026-08-25  
-**Status:** ✅ Complete  
+RAG Pipeline Improvements Report: Confidence Threshold, Fallbacks & Structured Citations
 
 ---
 
